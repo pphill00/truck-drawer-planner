@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cargo Drawer Planner</title>
+<meta name="description" content="Enter the space in your truck bed, SUV or van and see a plywood drawer unit in 3D at that size."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2320282b'/%3E%3Cpath d='M4 8h24v16H4zM16 8v16' fill='none' stroke='%23f2b705' stroke-width='3'/%3E%3C/svg%3E">
+<style>:root {
+  --slate: #20282b; --ink: #1b2225; --soft: #4d595e; --page: #eceff0; --panel: #dde3e5; --line: #a9b4b8; --yellow: #f2b705; --red: #a3210f;
+  --body: Bahnschrift, "Avenir Next", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --heading: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 400 17px/1.5 var(--body); }
+h1, h2, h3 { font-family: var(--heading); font-stretch: 80%; font-weight: 700; line-height: 1.15; margin: 0; text-wrap: balance; }
+h1 { font-size: 30px; }
+h2 { font-size: 27px; }
+h3 { font-size: 21px; }
+p { margin: 0; max-width: 68ch; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
+
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; padding: 14px 28px; background: var(--slate); color: #fff; }
+header p { color: #d5dcde; }
+
+.tool { display: grid; grid-template-columns: minmax(0, 1fr) 380px; background: var(--slate); }
+.stage { display: flex; flex-direction: column; position: sticky; top: 0; align-self: start; height: max(520px, min(100vh - 64px, 900px)); padding: 0 28px 16px; color: #fff; min-width: 0; }
+#view { flex: 1; width: 100%; min-height: 0; height: 0; touch-action: pan-y; cursor: grab; }
+#view:active { cursor: grabbing; }
+.stage :focus-visible { outline-color: var(--yellow); box-shadow: none; }
+#notice { position: absolute; inset: 24px 28px auto; padding: 16px 18px; background: #fff; color: var(--ink); max-width: 520px; }
+.tapes { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.tapes label { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; }
+.turn { color: #b9c4c7; font-size: 15px; margin-top: 8px; }
+
+/* The two sliders look like a pulled-out tape measure. */
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: ew-resize; }
+input[type="range"]::-webkit-slider-runnable-track { height: 26px; border-radius: 2px;
+  background: repeating-linear-gradient(90deg, #1b2225 0 2px, transparent 2px 10%) 0 0 / 100% 14px no-repeat, repeating-linear-gradient(90deg, #1b2225 0 1px, transparent 1px 2.5%) 0 0 / 100% 7px no-repeat, var(--yellow); }
+input[type="range"]::-moz-range-track { height: 26px; border-radius: 2px;
+  background: repeating-linear-gradient(90deg, #1b2225 0 2px, transparent 2px 10%) 0 0 / 100% 14px no-repeat, repeating-linear-gradient(90deg, #1b2225 0 1px, transparent 1px 2.5%) 0 0 / 100% 7px no-repeat, var(--yellow); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 38px; margin-top: -6px; border: 2px solid var(--ink); border-radius: 2px; background: #fff; }
+input[type="range"]::-moz-range-thumb { width: 14px; height: 34px; border: 2px solid var(--ink); border-radius: 2px; background: #fff; }
+
+form { background: var(--panel); padding: 20px 24px 24px; display: grid; gap: 18px; align-content: start; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 6px; font-family: var(--heading); font-stretch: 85%; font-weight: 700; font-size: 18px; }
+.field { display: grid; grid-template-columns: 1fr 108px 30px; align-items: center; gap: 2px 8px; }
+.field + .field { margin-top: 8px; }
+.field small { grid-column: 1 / -1; font-size: 15px; line-height: 1.35; color: var(--soft); }
+.field input, .field select { height: 40px; width: 100%; padding: 0 10px; border: 1px solid #66757b; border-radius: 2px; background: #fff; color: var(--ink); font: 400 17px var(--body); }
+.field select { grid-column: 2 / -1; }
+.field:has(select) { grid-template-columns: 1fr 190px; }
+.unit { font-weight: 400; color: var(--soft); }
+[aria-invalid] { border: 2px solid var(--red) !important; }
+.error { grid-column: 1 / -1; flex: 1 0 100%; color: var(--red); font-size: 16px; line-height: 1.35; padding-top: 4px; }
+.pick { display: flex; flex-wrap: wrap; }
+.pick legend { float: left; width: 100%; }
+.pick label { flex: 1; position: relative; }
+.pick label + label { margin-left: -1px; }
+.pick input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.pick span { display: grid; place-items: center; height: 40px; border: 1px solid #66757b; background: #fff; }
+.pick input:checked + span { background: var(--slate); color: #fff; }
+.pick input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; position: relative; z-index: 1; }
+
+main > section, article { max-width: 1240px; margin: 0 auto; padding: 34px 28px 0; }
+#facts dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 0 40px; margin: 12px 0 0; }
+#facts dl div { border-top: 1px solid var(--line); padding: 10px 0 12px; }
+dt { color: var(--soft); font-size: 16px; }
+dd { margin: 0; font-size: 19px; }
+
+.button { display: inline-block; padding: 13px 22px; border: 0; border-radius: 2px; background: var(--yellow); color: var(--ink); font: 700 18px/1.2 var(--body); text-decoration: none; cursor: pointer; }
+.button:hover { background: #ffcb2e; }
+.buy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 44px; align-items: start; }
+.buy ul { margin: 14px 0 22px; padding-left: 20px; }
+.buy p { margin-top: 10px; }
+figure { margin: 0; }
+figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+figcaption { font-size: 15px; color: var(--soft); margin-top: 6px; }
+.safety { padding-bottom: 48px !important; }
+.safety ul { margin: 12px 0; padding-left: 20px; }
+.safety li { margin-bottom: 4px; max-width: 68ch; }
+
+#plan h2 { margin-top: 34px; }
+#plan .top { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; justify-content: space-between; }
+#plan .top h2 { margin: 0; }
+#plan .top + p { margin-top: 14px; }
+#plan h3 { margin: 22px 0 8px; }
+#plan p + p, #plan ul { margin-top: 8px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 700; border-bottom: 2px solid var(--ink); }
+th, td { padding: 7px 16px 7px 0; vertical-align: top; }
+td { border-bottom: 1px solid var(--line); }
+.n { text-align: right; white-space: nowrap; }
+.sheet { margin-top: 18px; }
+.sheet svg { display: block; width: 100%; height: auto; }
+.sheet p { font-size: 16px; margin-top: 6px; }
+.steps { list-style: none; margin: 0; padding: 0; }
+.steps li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.steps h3 { margin-top: 0 !important; }
+.steps canvas { width: 100%; aspect-ratio: 3 / 2; background: #fff; }
+
+@media (max-width: 900px) {
+  .tool { grid-template-columns: minmax(0, 1fr); }
+  .stage { position: relative; height: auto; }
+  #view { flex: none; height: 56vw; }
+  .buy { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
+@media (max-width: 600px) {
+  h1 { font-size: 27px; }
+  header, form { padding-left: 16px; padding-right: 16px; }
+  .stage { padding: 0 16px 14px; }
+  #view { height: 300px; width: calc(100% + 32px); margin: 0 -16px; }
+  #notice { inset: 12px 16px auto; }
+  .tapes { gap: 14px; }
+  .tapes output { flex: 1 0 100%; }
+  .sheet text { font-size: var(--big); }
+  .sheet .size { display: none; } /* too small to read here, and the line below the picture has every size */
+  main > section, article { padding: 28px 16px 0; }
+  .field input, .field select, .pick span { height: 46px; }
+  #facts dl { grid-template-columns: minmax(0, 1fr); }
+  .button { display: block; text-align: center; }
+  .steps li { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .steps canvas { order: -1; }
+  th, td { padding-right: 10px; }
+}
+
+@page { margin: 13mm; }
+@media print {
+  body { background: #fff; font-size: 10.5pt; line-height: 1.4; }
+  header, .tool, #facts, .top .button { display: none; }
+  main > section, article { max-width: none; margin: 0; padding: 0; }
+  h2 { font-size: 17pt; }
+  h3 { font-size: 12.5pt; }
+  h2, h3, thead { break-after: avoid; }
+  tr, .sheet, .steps li, .safety, figure { break-inside: avoid; }
+  td, th { padding-top: 3.5pt; padding-bottom: 3.5pt; }
+  .scroll { overflow: visible; break-inside: avoid; }
+  .layouts { break-before: page; margin-top: 0 !important; }
+  .sheet { margin-top: 12pt; }
+  .sheet h3 { margin: 0 0 5pt !important; }
+  .sheet svg { width: 90%; }
+  .sheet p { font-size: 10.5pt; margin-top: 4pt; }
+  .steps li { padding: 8pt 0; gap: 18pt; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .steps canvas { order: 0; }
+  .safety { padding: 16pt 0 0 !important; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Cargo Drawer Planner</h1>
+  <p>Enter the space in your truck bed, SUV or van. The drawer unit is drawn at that size.</p>
+</header>
+<main>
+  <div class="tool">
+    <section class="stage" aria-label="3D view">
+      <canvas id="view" tabindex="0" role="img" aria-label="Drawer unit in 3D"></canvas>
+      <p id="notice" hidden></p>
+      <div class="tapes">
+        <label>Open drawers <output id="open-value">0%</output><input type="range" id="open" min="0" max="100" value="0"></label>
+        <label>Pull apart <output id="apart-value">0%</output><input type="range" id="apart" min="0" max="100" value="0"></label>
+      </div>
+      <p class="turn">Drag the picture to turn it, or select it and use the arrow keys.</p>
+    </section>
+
+    <form id="form" novalidate autocomplete="off">
+      <fieldset class="pick"><legend>Units</legend>
+        <label><input type="radio" name="units" value="in" checked><span>Inches</span></label>
+        <label><input type="radio" name="units" value="mm"><span>Millimetres</span></label>
+      </fieldset>
+      <fieldset><legend>Space in the vehicle</legend>
+        <div class="field"><label for="width">Width at the narrowest point</label><input id="width" name="width" aria-describedby="width-hint error" maxlength="20" value="50"><b class="unit">in</b>
+          <small id="width-hint">Measure between the wheel wells. Do not trust the published size.</small></div>
+        <div class="field"><label for="length">Length</label><input id="length" name="length" aria-describedby="length-hint error" maxlength="20" value="74"><b class="unit">in</b>
+          <small id="length-hint">Measure along the floor with the tailgate or hatch closed.</small></div>
+        <div class="field"><label for="height">Finished height of the unit</label><input id="height" name="height" aria-describedby="error" maxlength="20" value="12"><b class="unit">in</b></div>
+      </fieldset>
+      <fieldset class="pick"><legend>Drawers side by side</legend>
+        <label><input type="radio" name="drawers" value="1"><span>1</span></label>
+        <label><input type="radio" name="drawers" value="2" checked><span>2</span></label>
+        <label><input type="radio" name="drawers" value="3"><span>3</span></label>
+      </fieldset>
+      <fieldset class="pick"><legend>Drawers run on</legend>
+        <label><input type="radio" name="runners" value="strips" checked><span>Plastic strips</span></label>
+        <label><input type="radio" name="runners" value="slides"><span>Metal slides</span></label>
+      </fieldset>
+      <fieldset><legend>Plywood</legend>
+        <div class="field"><label for="caseT">Case sheet thickness</label><input id="caseT" name="caseT" aria-describedby="caseT-hint error" maxlength="20" value="23/32"><b class="unit">in</b>
+          <small id="caseT-hint">Measure the sheet. Plywood is often thinner than its sold size.</small></div>
+        <div class="field"><label for="drawerT">Drawer sheet thickness</label><input id="drawerT" name="drawerT" aria-describedby="error" maxlength="20" value="15/32"><b class="unit">in</b></div>
+        <div class="field"><label for="sheet">Sheet size</label><select id="sheet" name="sheet" aria-describedby="error"></select></div>
+        <div class="field"><label for="kerf">Saw blade width</label><input id="kerf" name="kerf" aria-describedby="error" maxlength="20" value="1/8"><b class="unit">in</b></div>
+      </fieldset>
+    </form>
+  </div>
+
+  <section id="facts" aria-labelledby="facts-title">
+    <h2 id="facts-title">The unit at this size</h2>
+    <dl></dl>
+  </section>
+
+<section class="buy" aria-labelledby="buy-title">
+    <div>
+      <h2 id="buy-title">Build it from the cut plan</h2>
+      <p>The paid file is this planner with the building plan added. It is one HTML file. It works offline, for as many sizes as you like.</p>
+      <ul>
+        <li>Cut list with the size of every part</li>
+        <li>Sheet layouts that show where each part is cut</li>
+        <li>Hardware list with screw sizes and counts</li>
+        <li>Building steps, each with a 3D picture at your size</li>
+        <li>Clean printing on Letter and A4 paper</li>
+      </ul>
+      <a class="button" id="buy">Buy the cut plan, $19</a>
+    </div>
+    <figure><img src="data:image/webp;base64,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" alt="Part of a printed plan: a cut list and a plywood sheet with each part drawn, lettered and sized" width="900" height="620"><figcaption>Part of the plan for another size</figcaption></figure>
+  </section>
+<section class="safety" aria-labelledby="safety-title">
+    <h2 id="safety-title">Before you build</h2>
+    <ul>
+      <li>Measure the tailgate or hatch opening too. The finished unit must pass through it.</li>
+      <li>Bolt the unit to the vehicle's factory tie-down points. Use hardware that its maker rates for the job.</li>
+      <li>The unit is not crash-tested. Nobody rides or sleeps on it.</li>
+      <li>Latch every drawer before you drive.</li>
+    </ul>
+    <p>These plans are made with AI and checked by software. No unit has been built from them. Check each size against your vehicle before you cut.</p>
+  </section>
+</main>
+<script type="module">const files = {};
+files["measure.js"] = (() => {
+// Reads and writes lengths the way a tape measure shows them: "23 1/4", "3/4", "23.25".
+
+function parseLength(text) {
+  const m = String(text).trim().match(/^(?:(\d+(?:\.\d+)?|\.\d+)|(?:(\d+)[\s-]+)?(\d+)\s*\/\s*([1-9]\d*))\s*(?:"|in|mm)?$/i);
+  if (!m) return NaN;
+  return m[1] ? Number(m[1]) : Number(m[2] ?? 0) + Number(m[3]) / Number(m[4]);
+}
+
+function formatLength(n, units) {
+  if (units === "mm") return String(Math.round(n * 10) / 10);
+  const whole = Math.floor(n + 1e-4);
+  for (const d of [1, 2, 4, 8, 16, 32]) {
+    const top = Math.round((n - whole) * d);
+    if (Math.abs(n - whole - top / d) < 1e-3) return top ? `${whole || ""} ${top}/${d}`.trim() : String(whole);
+  }
+  return String(Math.round(n * 1000) / 1000);
+}
+
+const convert = (n, to) => Math.round((to === "mm" ? n * 25.4 : n / 25.4) * 10000) / 10000;
+
+return { parseLength, formatLength, convert };
+})();
+files["cut-solver.js"] = (() => {
+// Plans saw cuts for rectangular parts on rectangular sheets.
+// Every cut runs edge to edge across the piece in hand, so a table saw or track saw can make it.
+// Sheet grain runs along the sheet's length (the x axis).
+
+const LIMITS = { stock: 10, partLines: 60, pieces: 200, side: 100000 };
+const EPS = 1e-6;
+
+const refuse = (reason, field) => ({ ok: false, reason, field });
+const isSize = (n) => Number.isFinite(n) && n > 0 && n <= LIMITS.side;
+const isCount = (n) => Number.isInteger(n) && n >= 1 && n <= LIMITS.pieces;
+const round = (n) => Math.round(n * 1000) / 1000;
+
+function checkStock({ stock, kerf }) {
+  if (!Array.isArray(stock) || !stock.length) return refuse("Add at least one sheet size.", "stock");
+  if (stock.length > LIMITS.stock) return refuse(`Use at most ${LIMITS.stock} sheet sizes.`, "stock");
+  if (!Number.isFinite(kerf) || kerf < 0 || kerf > 100) return refuse("Blade width must be 0 to 100.", "kerf");
+  for (const [i, s] of stock.entries()) {
+    const at = `stock[${i}]`;
+    if (!isSize(s?.length) || !isSize(s?.width)) return refuse(`Sheet ${i + 1} needs a length and a width above 0.`, at);
+    if (s.quantity !== undefined && !isCount(s.quantity)) return refuse(`Sheet ${i + 1} needs a whole count from 1 to ${LIMITS.pieces}, or no count.`, at);
+    if (s.price !== undefined && !(Number.isFinite(s.price) && s.price >= 0)) return refuse(`Sheet ${i + 1} has a price that is not a number.`, at);
+  }
+  return { ok: true };
+}
+
+function checkParts({ parts }) {
+  if (!Array.isArray(parts) || !parts.length) return refuse("Add at least one part.", "parts");
+  if (parts.length > LIMITS.partLines) return refuse(`Use at most ${LIMITS.partLines} part lines.`, "parts");
+  let pieces = 0;
+  for (const [i, p] of parts.entries()) {
+    const at = `parts[${i}]`;
+    if (!p?.name?.trim()) return refuse(`Part ${i + 1} needs a name.`, at);
+    if (!isSize(p.length) || !isSize(p.width)) return refuse(`${p.name} needs a length and a width above 0.`, at);
+    if (!isCount(p.quantity)) return refuse(`${p.name} needs a whole count from 1 to ${LIMITS.pieces}.`, at);
+    pieces += p.quantity;
+  }
+  return pieces > LIMITS.pieces ? refuse(`Plan at most ${LIMITS.pieces} pieces at a time.`, "parts") : { ok: true };
+}
+
+const turns = (p) => (p.follow_grain ? [[p.length, p.width, false]] : [[p.length, p.width, false], [p.width, p.length, true]]);
+const fits = (w, h, r) => w <= r.w + EPS && h <= r.h + EPS;
+
+function fillSheet(sheet, pieces, kerf, splitLong) {
+  let free = [{ x: 0, y: 0, w: sheet.length, h: sheet.width }];
+  const placed = [], cuts = [], left = [];
+  for (const piece of pieces) {
+    let best = null;
+    for (const r of free) for (const [w, h, turned] of turns(piece)) {
+      if (!fits(w, h, r)) continue;
+      const score = Math.min(r.w - w, r.h - h);
+      if (!best || score < best.score) best = { r, w, h, turned, score };
+    }
+    if (!best) { left.push(piece); continue; }
+    const { r, w, h, turned } = best;
+    placed.push({ name: piece.name, x: r.x, y: r.y, w, h, turned });
+    free = free.filter((f) => f !== r);
+    const spareW = r.w - w, spareH = r.h - h;
+    const crossFirst = splitLong ? spareW > spareH : spareW <= spareH;
+    // The first cut spans the whole piece in hand; the second spans only what is left beside the part.
+    const alongCut = { x1: r.x, y1: r.y + h, x2: r.x + (crossFirst ? w : r.w), y2: r.y + h };
+    const crossCut = { x1: r.x + w, y1: r.y, x2: r.x + w, y2: r.y + (crossFirst ? r.h : h) };
+    const pair = [spareW > EPS && crossCut, spareH > EPS && alongCut];
+    cuts.push(...(crossFirst ? pair : pair.reverse()).filter(Boolean));
+    if (spareW - kerf > EPS) free.push({ x: r.x + w + kerf, y: r.y, w: spareW - kerf, h: crossFirst ? r.h : h });
+    if (spareH - kerf > EPS) free.push({ x: r.x, y: r.y + h + kerf, w: crossFirst ? w : r.w, h: spareH - kerf });
+  }
+  return { placed, cuts, left, used: placed.reduce((a, p) => a + p.w * p.h, 0) };
+}
+
+function attempt(stock, pieces, kerf, splitLong) {
+  const count = stock.map((s) => s.quantity ?? Infinity);
+  const sheets = [];
+  let left = pieces;
+  while (left.length) {
+    let best = null;
+    stock.forEach((s, i) => {
+      if (!count[i]) return;
+      const fill = fillSheet(s, left, kerf, splitLong);
+      const share = fill.used / (s.length * s.width);
+      if (fill.placed.length && (!best || share > best.share)) best = { ...fill, i, share };
+    });
+    if (!best) break;
+    count[best.i]--;
+    sheets.push({ stock: best.i, length: stock[best.i].length, width: stock[best.i].width, placed: best.placed, cuts: best.cuts, used: best.used });
+    left = best.left;
+  }
+  return { sheets, left };
+}
+
+const ORDERS = [
+  (a, b) => b.length * b.width - a.length * a.width,
+  (a, b) => Math.max(b.length, b.width) - Math.max(a.length, a.width),
+  (a, b) => b.width - a.width || b.length - a.length,
+  (a, b) => b.length - a.length || b.width - a.width,
+  (a, b) => b.length + b.width - a.length - a.width,
+];
+const areaOf = (list) => list.reduce((a, p) => a + p.length * p.width, 0);
+
+// shortcut: tries 10 greedy layouts and keeps the best; add a search if users show layouts that beat it.
+function planCuts({ stock, parts, kerf }) {
+  const bad = [checkStock({ stock, kerf }), checkParts({ parts })].find((r) => !r.ok);
+  if (bad) return bad;
+  const pieces = parts.flatMap((p) => Array.from({ length: p.quantity }, () => p));
+  const rank = (r) => [areaOf(r.left), areaOf(r.sheets), r.sheets.length];
+  let best = null;
+  for (const order of ORDERS) for (const splitLong of [true, false]) {
+    const r = attempt(stock, [...pieces].sort(order), kerf, splitLong);
+    const d = best && rank(r).map((v, i) => v - rank(best)[i]).find((v) => Math.abs(v) > EPS);
+    if (!best || d < 0) best = r;
+  }
+  const { sheets, left } = best;
+  const bought = areaOf(sheets);
+  const used = sheets.reduce((a, s) => a + s.used, 0);
+  const missed = new Map();
+  for (const p of left) missed.set(p, (missed.get(p) ?? 0) + 1);
+  const priced = sheets.length > 0 && sheets.every((s) => stock[s.stock].price !== undefined);
+  return {
+    ok: true,
+    complete: !left.length,
+    sheet_count: sheets.length,
+    // Area alone gives this floor; a layout can need more, never fewer.
+    fewest_sheets_possible: Math.ceil(areaOf(pieces) / Math.max(...stock.map((s) => s.length * s.width)) - EPS),
+    waste_percent: bought ? round((1 - used / bought) * 100) : 0,
+    ...(priced && { total_price: round(sheets.reduce((a, s) => a + stock[s.stock].price, 0)) }),
+    unplaced: [...missed].map(([p, quantity]) => ({
+      name: p.name, length: p.length, width: p.width, quantity,
+      reason: stock.some((s) => turns(p).some(([w, h]) => fits(w, h, { w: s.length, h: s.width })))
+        ? "no room left on the sheets you have"
+        : p.follow_grain && stock.some((s) => fits(p.width, p.length, { w: s.length, h: s.width }))
+          ? "fits only if turned against the grain" : "larger than every sheet",
+    })),
+    sheets: sheets.map(({ used: _, ...s }) => ({
+      ...s,
+      placed: s.placed.map((p) => ({ ...p, x: round(p.x), y: round(p.y) })),
+      cuts: s.cuts.map((c) => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, round(v)]))),
+    })),
+  };
+}
+
+return { LIMITS, checkStock, checkParts, planCuts };
+})();
+files["model.js"] = (() => {
+// The parts model. Every picture, cut size, sheet layout and step comes from the solids made here.
+// Axes: x across, y up, z from the opening at the tailgate (0) to the back (L).
+const { planCuts } = files["cut-solver.js"];
+const { convert, formatLength } = files["measure.js"];
+
+const FIXED = {
+  in: { gap: 1 / 8, strip: 1 / 8, stripWidth: 1, stripInset: 1, midStripOver: 18, slideSide: 1 / 2, slideUp: 1 / 4, slideHeight: 1.75, stopWidth: 1.5, margin: 1 / 4, free: 1,
+    caseT: [0.68, 0.8], drawerT: [0.44, 0.8], kerf: 0.25, opening: [8, 25], minLength: 24, height: [7, 20], grid: 1 / 32, coarse: 1 / 16 },
+  mm: { gap: 3, strip: 3, stripWidth: 25, stripInset: 25, midStripOver: 450, slideSide: 12.7, slideUp: 6, slideHeight: 45, stopWidth: 40, margin: 6, free: 25,
+    caseT: [17, 20], drawerT: [11, 20], kerf: 6.5, opening: [200, 635], minLength: 610, height: [180, 510], grid: 0.5, coarse: 1 },
+};
+const SHEETS = {
+  "96x48": { length: 96, width: 48, units: "in", label: "96 × 48 in" },
+  "60x60": { length: 60, width: 60, units: "in", label: "60 × 60 in" },
+  "2440x1220": { length: 2440, width: 1220, units: "mm", label: "2440 × 1220 mm" },
+};
+const SLIDE_INCHES = [12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 40, 42, 48, 54, 60];
+
+const toGrid = (n, step) => Math.round(n / step + 1e-6) * step;
+// What a person can mark with a tape: 1/32 in or 0.5 mm.
+const cutSize = (n, units) => toGrid(n, FIXED[units].grid);
+// No line break inside "24 13/32": half a size at the end of a line is easy to misread.
+const show = (n, units) => formatLength(cutSize(n, units), units).replace(" ", "\u00a0");
+
+const LETTERS = { "Base panel": "A", "Top panel": "B", Upright: "C", "Back panel": "D", "Drawer bottom": "E", "Drawer side": "F", "Drawer front": "G", "Drawer back": "H", Face: "J", "Stop strip": "K" };
+
+function makePlan(input) {
+  const { units, width, length, height, drawers: n, runners, caseT: T, drawerT: t, sheet: sheetId, kerf } = input;
+  const k = FIXED[units];
+  const refuse = (field, message) => ({ ok: false, field, message });
+  if (!k) return refuse("units", "Choose inches or millimetres.");
+  const say = (v) => `${formatLength(v, units)} ${units}`;
+  const atMost = (v) => say(Math.floor(v / k.coarse + 1e-6) * k.coarse);
+  const atLeast = (v) => say(Math.ceil(v / k.coarse - 1e-6) * k.coarse);
+  const example = units === "in" ? "like 50 or 50 1/2" : "like 1270";
+  for (const [field, v, name] of [["width", width, "space width"], ["length", length, "space length"], ["height", height, "finished height"], ["caseT", T, "case sheet thickness"], ["drawerT", t, "drawer sheet thickness"], ["kerf", kerf, "saw blade width"]])
+    if (!Number.isFinite(v)) return refuse(field, `Enter the ${name} as a number${field === "caseT" || field === "drawerT" || field === "kerf" ? "" : `, ${example}`}.`);
+  if (![1, 2, 3].includes(n)) return refuse("drawers", "Choose 1, 2 or 3 drawers.");
+  if (runners !== "strips" && runners !== "slides") return refuse("runners", "Choose plastic strips or metal slides.");
+  const s = SHEETS[sheetId];
+  if (!s) return refuse("sheet", "Choose a sheet size from the list.");
+  const between = (v, [lo, hi]) => v >= lo - 1e-9 && v <= hi + 1e-9;
+  if (!between(T, k.caseT)) return refuse("caseT", `The case needs sheets ${say(k.caseT[0])} to ${say(k.caseT[1])} thick. Measure the sheet and enter its thickness.`);
+  if (!between(t, k.drawerT)) return refuse("drawerT", `The drawers need sheets ${say(k.drawerT[0])} to ${say(k.drawerT[1])} thick. Measure the sheet and enter its thickness.`);
+  if (!between(kerf, [0, k.kerf])) return refuse("kerf", `Enter a saw blade width from 0 to ${say(k.kerf)}.`);
+  if (!between(height, k.height)) return refuse("height", `Enter a finished height from ${say(k.height[0])} to ${say(k.height[1])}.`);
+
+  const side = (v) => (s.units === units ? v : convert(v, units));
+  const sheet = { length: side(s.length), width: side(s.width) };
+  const W = width - 2 * k.margin, L = length - k.free, H = height;
+  if (L < k.minLength - 1e-9) return refuse("length", `This space is too short. Enter a space length of ${atLeast(k.minLength + k.free)} or more.`);
+  if (L > sheet.length + 1e-9) return refuse("length", `The unit cannot be longer than its plywood sheet. Enter a space length of ${atMost(sheet.length + k.free)} or less${sheetId === "60x60" ? ", or choose a longer sheet" : ""}.`);
+  const opening = (count) => (W - (count + 1) * T) / count;
+  const cw = opening(n), [cwMin, cwMax] = k.opening;
+  if (!between(cw, k.opening)) {
+    const wide = cw > cwMax;
+    const other = [1, 2, 3].find((c) => between(opening(c), k.opening) && W <= sheet.length);
+    const limit = n * (wide ? cwMax : cwMin) + (n + 1) * T + 2 * k.margin;
+    return refuse("width", `${n === 1 ? "The drawer opening" : "Each drawer opening"} would be ${wide ? `wider than ${say(cwMax)}` : `narrower than ${say(cwMin)}`}. ${other ? `Choose ${other} drawer${other > 1 ? "s" : ""}, or enter` : "Enter"} a space width of ${wide ? `${atMost(limit)} or less` : `${atLeast(limit)} or more`}.`);
+  }
+  if (W > sheet.length + 1e-9) return refuse("width", `The unit cannot be wider than its plywood sheet is long. Enter a space width of ${atMost(sheet.length + 2 * k.margin)} or less, or choose a longer sheet.`);
+
+  const g = k.gap, oh = H - 2 * T, dl = L - 2 * T - g, strips = runners === "strips";
+  const dw = strips ? cw - 2 * g : cw - 2 * k.slideSide;
+  const boxY = T + (strips ? k.strip : k.slideUp); // underside of the drawer bottom
+  const hs = strips ? oh - k.strip - g - 2 * t : oh - 2 * k.slideUp - t;
+  const slide = strips ? null : SLIDE_INCHES.findLast((v) => (units === "in" ? v : v * 25.4) <= dl + 1e-9);
+  const slideLength = slide && (units === "in" ? slide : slide * 25.4);
+  const kept = dl / 3; // strips only: the drawer length that stays inside when the back meets the stop
+  const travel = strips ? dl - kept : slideLength;
+
+  // move: how much of the drawer travel a solid makes. Ply carries its cut length and width, taken from its own solid.
+  const solids = [];
+  const ply = (name, T0, along, x, y, z, w, h, d, extra) => {
+    const size = { x: w, y: h, z: d }, thin = w === T0 ? "x" : h === T0 ? "y" : "z";
+    const across = ["x", "y", "z"].find((a) => a !== along && a !== thin);
+    solids.push({ name, letter: LETTERS[name], kind: "ply", T: T0, thin, along, cut: [size[along], size[across]], x, y, z, w, h, d, move: 0, ...extra });
+  };
+  const count = Math.ceil(L / sheet.width - 1e-9), pd = L / count, pitch = cw + T;
+  for (let i = 0; i < count; i++) ply("Base panel", T, "x", 0, 0, i * pd, W, T, pd);
+  for (let i = 0; i < count; i++) ply("Top panel", T, "x", 0, H - T, i * pd, W, T, pd);
+  for (let i = 0; i <= n; i++) ply("Upright", T, "z", i * pitch, T, 0, T, oh, L - T);
+  ply("Back panel", T, "x", 0, T, L - T, W, oh, T);
+
+  const stripsX = [k.stripInset, ...(cw > k.midStripOver ? [(cw - k.stripWidth) / 2] : []), cw - k.stripInset - k.stripWidth];
+  const stop = strips && { front: T + kept - t - k.stopWidth, length: cw - 2 * g };
+  for (let i = 0; i < n; i++) {
+    const cx = i * pitch + T, x = cx + (cw - dw) / 2, y = boxY + t, m = { drawer: i, move: 1 };
+    ply("Drawer bottom", t, "z", x, boxY, T, dw, t, dl, m);
+    ply("Drawer side", t, "z", x, y, T, t, hs, dl, m);
+    ply("Drawer side", t, "z", x + dw - t, y, T, t, hs, dl, m);
+    ply("Drawer front", t, "x", x + t, y, T, dw - 2 * t, hs, t, m);
+    ply("Drawer back", t, "x", x + t, y, T + dl - t, dw - 2 * t, strips ? hs + t : hs, t, m);
+    ply("Face", T, "x", cx + g, T + g, 0, cw - 2 * g, oh - 2 * g, T, m);
+    if (strips) {
+      ply("Stop strip", t, "x", cx + g, T + oh - t, stop.front, stop.length, t, k.stopWidth, { bay: i });
+      for (const sx of stripsX) solids.push({ name: "Plastic strip", kind: "strip", x: cx + sx, y: T, z: T + 2 * g, w: k.stripWidth, h: k.strip, d: L - 2 * T - 2 * g, move: 0, bay: i });
+    } else {
+      // Full extension slides have three members: one on the case, one between, one on the drawer.
+      const third = k.slideSide / 3;
+      for (const j of [0, 1, 2]) for (const sx of [cx + j * third, cx + cw - (j + 1) * third])
+        solids.push({ name: ["Slide, case part", "Slide, middle part", "Slide, drawer part"][j], kind: "slide", x: sx, y: T + (oh - k.slideHeight) / 2, z: T, w: third, h: k.slideHeight, d: slideLength, move: j / 2, ...(j === 2 ? { drawer: i } : { bay: i }) });
+    }
+  }
+
+  const parts = [];
+  for (const v of solids) if (v.kind === "ply") {
+    const [cutL, cutW] = v.cut.map((c) => cutSize(c, units));
+    const same = parts.find((p) => p.name === v.name);
+    if (same) same.quantity++;
+    else parts.push({ letter: v.letter, name: v.name, length: cutL, width: cutW, T: v.T, quantity: 1, follow_grain: v.name === "Base panel" || v.name === "Top panel" });
+  }
+  const groups = [...new Set([T, t])].map((thick) => {
+    const list = parts.filter((p) => p.T === thick);
+    return { T: thick, parts: list, ...planCuts({ stock: [sheet], parts: list, kerf }) };
+  });
+  if (groups.some((v) => !v.complete)) return refuse("sheet", "A part does not fit on this sheet. Choose a larger sheet.");
+
+  return { ok: true, input, units, W, H, L, T, t, n, cw, oh, dw, dl, hs, g, runners, strips, slide, slideLength, slideMid: oh / 2, travel, stop, stripsX, panels: count, panelDepth: pd, pitch,
+    inside: { width: dw - 2 * t, length: dl - 2 * t, height: hs }, solids, parts, groups, sheet, sheetLabel: s.label, fixed: k };
+}
+
+return { FIXED, SHEETS, SLIDE_INCHES, cutSize, show, makePlan };
+})();
+files["view.js"] = (() => {
+// Draws boxes in 3D with plain WebGL2 on one hidden canvas, then copies the picture into the canvas asked for.
+
+const SHADE = { "Base panel": [0.80, 0.64, 0.42], "Top panel": [0.88, 0.73, 0.51], Upright: [0.80, 0.64, 0.42], "Back panel": [0.76, 0.60, 0.39], Face: [0.74, 0.54, 0.32], "Stop strip": [0.95, 0.72, 0.02],
+  strip: [0.95, 0.72, 0.02], slide: [0.62, 0.68, 0.71], drawer: [0.93, 0.83, 0.64], done: [0.87, 0.89, 0.90] };
+const FONT = 'Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif';
+
+const VERTEX = `#version 300 es
+in vec3 corner, normal, pos, size, colour; in float thin;
+uniform vec3 right, up, toward, centre; uniform vec2 scale; uniform float range;
+out vec3 at; flat out vec3 n, s, c; flat out float axis;
+void main() {
+  at = corner * size; n = normal; s = size; c = colour; axis = thin;
+  vec3 p = pos + at - centre;
+  gl_Position = vec4(dot(p, right) * scale.x, dot(p, up) * scale.y, -dot(p, toward) / range, 1.0);
+}`;
+const FRAGMENT = `#version 300 es
+precision highp float;
+in vec3 at; flat in vec3 n, s, c; flat in float axis; uniform float line; out vec4 colour;
+void main() {
+  vec3 a = abs(n), step = max(fwidth(at), 1e-5);
+  float light = 0.72 + 0.28 * a.y + 0.10 * a.z;
+  vec3 shade = c * light;
+  int k = int(axis);
+  if (k < 3 && a[k] < 0.5) { // the plies show on the cut edges when there is room for them
+    float ply = at[k] / s[k] * 7.0, blur = step[k] / s[k] * 7.0;
+    float dark = smoothstep(0.5 - blur, 0.5 + blur, abs(fract(ply * 0.5) - 0.5) * 2.0);
+    shade *= 1.0 - 0.20 * dark * (1.0 - smoothstep(0.3, 0.9, blur));
+  }
+  vec3 near = min(at, s - at) / step + a * 1e6;
+  float d = min(near.x, min(near.y, near.z));
+  colour = vec4(mix(vec3(0.10, 0.12, 0.13), shade, mix(0.15, 1.0, smoothstep(line - 0.5, line + 0.5, d))), 1.0);
+}`;
+
+let gl, program, at, buffer;
+function start() {
+  gl = document.createElement("canvas").getContext("webgl2", { alpha: true, antialias: true });
+  if (!gl) return false;
+  program = gl.createProgram();
+  for (const [type, text] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, text);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(program)); return false; }
+  gl.useProgram(program);
+  at = (name) => gl.getUniformLocation(program, name);
+
+  const cube = [];
+  for (const axis of [0, 1, 2]) for (const side of [0, 1]) for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) {
+    const corner = [0, 0, 0], normal = [0, 0, 0];
+    corner[axis] = side; corner[(axis + 1) % 3] = a; corner[(axis + 2) % 3] = b;
+    normal[axis] = side * 2 - 1;
+    cube.push(...corner, ...normal);
+  }
+  const attributes = (list, stride, divisor) => {
+    let offset = 0;
+    for (const [name, size] of list) {
+      const i = gl.getAttribLocation(program, name);
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, size, gl.FLOAT, false, stride * 4, offset * 4);
+      gl.vertexAttribDivisor(i, divisor);
+      offset += size;
+    }
+  };
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(cube), gl.STATIC_DRAW);
+  attributes([["corner", 3], ["normal", 3]], 6, 0);
+  buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  attributes([["pos", 3], ["size", 3], ["colour", 3], ["thin", 1]], 10, 1);
+  gl.enable(gl.DEPTH_TEST);
+  return true;
+}
+
+// Moves the solids of a plan: open and apart run from 0 to 1.
+function pose(plan, open = 0, apart = 0) {
+  const { H, L, cw, travel } = plan;
+  return plan.solids.map((v) => {
+    let x = v.x, y = v.y, z = v.z - v.move * open * travel;
+    const inDrawer = v.drawer !== undefined;
+    if (inDrawer) y += 1.5 * H * apart;
+    if (v.name === "Base panel") y -= 0.7 * H * apart;
+    if (v.name === "Plastic strip") y -= 0.25 * H * apart;
+    if (v.name === "Back panel") z += 0.22 * L * apart;
+    if (v.name === "Top panel") y += 3.9 * H * apart;
+    if (v.name === "Stop strip") y += 3.4 * H * apart;
+    if (v.name === "Drawer side") y += 0.6 * H * apart;
+    if (v.name === "Drawer front") z -= 0.10 * L * apart;
+    if (v.name === "Drawer back") z += 0.10 * L * apart;
+    if (v.name === "Face") z -= 0.24 * L * apart;
+    if (v.name === "Slide, drawer part") y += 0.6 * H * apart;
+    if (v.name === "Slide, middle part") y += 0.75 * H * apart;
+    return { ...v, x, y, z };
+  });
+}
+
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+// options: yaw, pitch (degrees), px (canvas pixels per page pixel), pad, steady (same scale at every yaw), ink,
+// size {W,H,L,labels:[W,H,L]} for size lines, fresh(solid) for the parts that keep their colour, letters.
+// Returns false when this browser has no WebGL2.
+function draw(canvas, boxes, { yaw = 35, pitch = 28, px = 1, pad = 16, steady, ink = "#1b2225", halo = "#ffffff", size, fresh, letters } = {}) {
+  if ((!gl || gl.isContextLost()) && !start()) return false;
+  const out = canvas.getContext("2d"), w = canvas.width, h = canvas.height;
+  if (!w || !h) return true; // not laid out yet
+  const a = (yaw * Math.PI) / 180, b = (pitch * Math.PI) / 180, sa = Math.sin(a), ca = Math.cos(a), sb = Math.sin(b), cb = Math.cos(b);
+  const right = [ca, 0, sa], up = [-sa * sb, cb, ca * sb], toward = [sa * cb, sb, -ca * cb];
+
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (const v of boxes) [[v.x, v.w], [v.y, v.h], [v.z, v.d]].forEach(([p, s], i) => { lo[i] = Math.min(lo[i], p); hi[i] = Math.max(hi[i], p + s); });
+  const span = hi.map((v, i) => v - lo[i]), centre = hi.map((v, i) => (v + lo[i]) / 2);
+  const reach = (axis) => span.reduce((sum, s, i) => sum + s * Math.abs(axis[i]), 0);
+  const round = Math.hypot(span[0], span[2]);
+  const scale = Math.min((w - 2 * pad * px) / (steady ? round : reach(right)), (h - 2 * pad * px) / (steady ? span[1] * cb + round * sb : reach(up)));
+  const flat = (p) => { const q = p.map((v, i) => v - centre[i]); return [w / 2 + dot(q, right) * scale, h / 2 - dot(q, up) * scale]; };
+
+  gl.canvas.width = w;
+  gl.canvas.height = h;
+  gl.viewport(0, 0, w, h);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.uniform3fv(at("right"), right);
+  gl.uniform3fv(at("up"), up);
+  gl.uniform3fv(at("toward"), toward);
+  gl.uniform3fv(at("centre"), centre);
+  gl.uniform2f(at("scale"), (2 * scale) / w, (2 * scale) / h);
+  gl.uniform1f(at("range"), Math.hypot(...span));
+  gl.uniform1f(at("line"), 0.55 * px);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(boxes.flatMap((v) => [v.x, v.y, v.z, v.w, v.h, v.d,
+    ...(fresh && !fresh(v) ? SHADE.done : SHADE[v.name] ?? SHADE[v.kind] ?? SHADE.drawer), v.kind === "ply" ? "xyz".indexOf(v.thin) : 3])), gl.DYNAMIC_DRAW);
+  gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, boxes.length);
+  out.clearRect(0, 0, w, h);
+  out.drawImage(gl.canvas, 0, 0);
+
+  out.textAlign = "center";
+  out.textBaseline = "middle";
+  out.lineJoin = "round";
+  if (size) {
+    const { W, H, L, labels } = size, side = sa > 0 ? W : 0, corner = sa * ca > 0 ? W : 0, y = ca > 0 ? H : 0;
+    // Each size line lies outside the outline, on an edge that the open drawers never cover.
+    const lines = [[[0, y, L], [W, y, L], [0, 0, 1]], [[corner, 0, L], [corner, H, L], [sa > 0 ? ca : -ca, 0, sa > 0 ? sa : -sa]], [[side, 0, 0], [side, 0, L], [sa > 0 ? 1 : -1, 0, 0]]];
+    out.font = `600 ${15 * px}px ${FONT}`;
+    lines.forEach(([from, to, away], i) => {
+      const p = flat(from), q = flat(to), long = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      if (long < 24 * px) return;
+      // square to the line, on the outer side
+      let nx = -(q[1] - p[1]) / long, ny = (q[0] - p[0]) / long;
+      if (nx * dot(away, right) - ny * dot(away, up) < 0) { nx = -nx; ny = -ny; }
+      const move = ([x, y0], d) => [x + nx * d * px, y0 + ny * d * px];
+      out.strokeStyle = out.fillStyle = ink;
+      out.lineWidth = px;
+      out.beginPath();
+      for (const [s, e] of [[move(p, 14), move(q, 14)], [move(p, 6), move(p, 19)], [move(q, 6), move(q, 19)]]) { out.moveTo(...s); out.lineTo(...e); }
+      out.stroke();
+      const half = out.measureText(labels[i]).width / 2 / px;
+      const [x, ty] = move([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], 20 + Math.abs(nx) * half + Math.abs(ny) * 8);
+      const tx = Math.max((half + 3) * px, Math.min(w - (half + 3) * px, x)); // a label at the side of a narrow screen stays whole
+      out.lineWidth = 4 * px;
+      out.strokeStyle = halo;
+      out.strokeText(labels[i], tx, ty);
+      out.fillText(labels[i], tx, ty);
+    });
+  }
+  if (letters) {
+    const spots = new Map(), room = right.map((v, i) => (13 * px) / scale / Math.hypot(v, up[i])); // the letter's circle, measured along each axis
+    for (const v of boxes) {
+      if (!v.letter || (fresh && !fresh(v))) continue;
+      const p = [v.x, v.y, v.z], s = [v.w, v.h, v.d];
+      for (const axis of [0, 1, 2]) for (const u of [0.5, 0.25, 0.75, 0.1, 0.9]) for (const t of [0.5, 0.25, 0.75]) {
+        const i = (axis + 1) % 3, j = (axis + 2) % 3, best = spots.get(v.letter)?.area ?? 0;
+        let area = s[i] * s[j] * Math.abs(toward[axis]) * (u === 0.5 ? 1.2 : 1);
+        if (area <= best) continue;
+        const spot = p.map((o, a) => o + s[a] * (a === axis ? (toward[axis] > 0 ? 1 : 0) : a === i ? u : t));
+        const clear = (point) => !boxes.some((o) => o !== v && hides(o, point, toward));
+        if (!clear(spot)) continue;
+        // A circle that crosses an edge can seem to name the part next to it, so such a spot is the last choice.
+        const whole = [i, j].every((a) => [-1, 1].every((sign) => {
+          const point = spot.map((o, b) => (b === a ? o + sign * room[a] : o));
+          return point[a] >= p[a] && point[a] <= p[a] + s[a] && clear(point);
+        }));
+        if (!whole) area *= 1e-6;
+        if (area > best) spots.set(v.letter, { area, spot });
+      }
+    }
+    out.font = `700 ${14 * px}px ${FONT}`;
+    for (const [letter, { spot }] of spots) {
+      const [x, y] = flat(spot);
+      out.beginPath();
+      out.arc(x, y, 11 * px, 0, 7);
+      out.fillStyle = "#ffffff";
+      out.fill();
+      out.lineWidth = 1.5 * px;
+      out.strokeStyle = out.fillStyle = "#1b2225";
+      out.stroke();
+      out.fillText(letter, x, y + px);
+    }
+  }
+  return true;
+}
+
+// True when box o lies between the spot and the viewer.
+function hides(o, spot, toward) {
+  let near = 1e-4, far = Infinity;
+  for (const [i, lo, s] of [[0, o.x, o.w], [1, o.y, o.h], [2, o.z, o.d]]) {
+    if (Math.abs(toward[i]) < 1e-9) { if (spot[i] <= lo || spot[i] >= lo + s) return false; continue; }
+    const a = (lo - spot[i]) / toward[i], b = (lo + s - spot[i]) / toward[i];
+    near = Math.max(near, Math.min(a, b));
+    far = Math.min(far, Math.max(a, b));
+  }
+  return near < far;
+}
+
+return { pose, draw };
+})();
+files["app.js"] = (() => {
+const BUY_URL = "https://businessworkbooks.gumroad.com/l/cargo-drawer-planner";
+
+const { SHEETS, makePlan, show } = files["model.js"];
+const { draw, pose } = files["view.js"];
+const { convert, formatLength, parseLength } = files["measure.js"];
+
+const $ = (id) => document.getElementById(id);
+const form = $("form"), canvas = $("view"), LENGTHS = ["width", "length", "height", "caseT", "drawerT", "kerf"];
+let plan, yaw = 35, pitch = 28, units = "in";
+
+if ($("buy")) $("buy").href = BUY_URL;
+for (const [id, s] of Object.entries(SHEETS)) $("sheet").add(new Option(s.label, id));
+
+// The address after # is written by anyone, so it only fills the form. The form is then checked as if typed.
+function readAddress() {
+  const kept = new URLSearchParams(location.hash.slice(1));
+  for (const [name, value] of kept) {
+    const field = form.elements.namedItem(name); // elements.length is a number
+    if (LENGTHS.includes(name)) field.value = value.slice(0, 20);
+    else if (["units", "drawers", "runners", "sheet"].includes(name) && [...(field.options ?? field)].some((o) => o.value === value)) field.value = value;
+  }
+  units = form.elements.units.value;
+}
+
+function changeUnits() {
+  const to = form.elements.units.value;
+  if (to === units) return;
+  for (const name of LENGTHS) {
+    const n = parseLength($(name).value);
+    if (Number.isNaN(n)) continue;
+    const c = convert(n, to);
+    $(name).value = formatLength(to === "in" ? Math.round(c * 32) / 32 : c, to);
+  }
+  const sheet = $("sheet");
+  if (sheet.value !== "60x60") sheet.value = to === "mm" ? "2440x1220" : "96x48";
+  units = to;
+}
+
+// typing: hold back a refusal until the field is left, because "5" is on the way to "50".
+function update(typing) {
+  changeUnits();
+  const input = Object.fromEntries(new FormData(form));
+  for (const name of LENGTHS) input[name] = parseLength(input[name]);
+  input.drawers = Number(input.drawers);
+  const next = makePlan(input);
+  if (!next.ok && typing) return;
+  plan = next;
+
+  for (const v of document.querySelectorAll(".unit")) v.textContent = units;
+  document.querySelector(".error")?.remove();
+  for (const v of form.elements) v.removeAttribute("aria-invalid");
+  $("notice").hidden = plan.ok;
+  $("facts").hidden = !plan.ok;
+  if (plan.ok) {
+    facts();
+    try { history.replaceState(null, "", `#${new URLSearchParams(new FormData(form))}`); } catch { /* the page works without a shareable address */ }
+  } else {
+    const field = form.elements.namedItem(plan.field), first = field.length && !field.options ? field[0] : field;
+    const error = Object.assign(document.createElement("p"), { className: "error", id: "error", textContent: plan.message });
+    error.setAttribute("role", "alert");
+    first.closest(".field, fieldset").append(error);
+    first.setAttribute("aria-invalid", "true");
+    $("notice").textContent = `No plan for these sizes. ${plan.message}`;
+  }
+  picture();
+  document.dispatchEvent(new CustomEvent("model", { detail: plan }));
+}
+
+function facts() {
+  const m = plan, s = (v) => show(v, units);
+  const rows = [
+    ["Outside", `${s(m.W)} wide, ${s(m.L)} long, ${s(m.H)} high`],
+    ["Inside each drawer", `${s(m.inside.width)} wide, ${s(m.inside.length)} long, ${s(m.inside.height)} high`],
+    ["Drawers open", `${s(m.travel)} of ${s(m.dl)} ${units}`],
+    ["Plywood", m.groups.map((v) => `${v.sheet_count} sheet${v.sheet_count > 1 ? "s" : ""} of ${s(v.T)} ${units}`).join(", ")],
+    ["Space left", `${s(m.fixed.margin)} ${units} at each side, ${s(m.fixed.free)} ${units} at the drawer end`],
+  ];
+  document.querySelector("#facts dl").replaceChildren(...rows.map(([name, value]) => {
+    const row = document.createElement("div");
+    row.append(Object.assign(document.createElement("dt"), { textContent: name }), Object.assign(document.createElement("dd"), { textContent: value }));
+    return row;
+  }));
+  canvas.setAttribute("aria-label", `Drawer unit in 3D, ${rows[0][1]} ${units}, with ${m.n} drawer${m.n > 1 ? "s" : ""}. Use the arrow keys to turn it.`);
+}
+
+function picture() {
+  const px = devicePixelRatio || 1, open = $("open").value / 100, apart = $("apart").value / 100;
+  $("open-value").textContent = plan.ok ? `${show(plan.travel * open, units)} ${units}` : "";
+  $("apart-value").textContent = `${$("apart").value}%`;
+  // A picture of the last good size would look like the plan for the refused one.
+  canvas.width = canvas.clientWidth * px;
+  canvas.height = canvas.clientHeight * px;
+  if (!plan.ok) return;
+  const s = (v) => `${show(v, units)} ${units}`, { W, H, L } = plan;
+  const drawn = draw(canvas, pose(plan, open, apart), { yaw, pitch, px, pad: apart ? 20 : canvas.clientWidth < 600 ? 60 : 62, steady: true, ink: "#ffffff", halo: "#20282b",
+    size: apart ? undefined : { W, H, L, labels: [s(W), s(H), s(L)] } });
+  if (!drawn) {
+    $("notice").hidden = false;
+    $("notice").textContent = "This browser cannot draw the 3D view, because WebGL2 is off or missing. The sizes below are still correct.";
+  }
+}
+
+const turn = (dx, dy) => { yaw = (yaw + dx + 360) % 360; pitch = Math.min(80, Math.max(5, pitch + dy)); picture(); };
+let last; // not movementX: some phone browsers report 0 for a touch
+canvas.addEventListener("pointerdown", (e) => { canvas.setPointerCapture(e.pointerId); last = e; });
+canvas.addEventListener("pointermove", (e) => {
+  if (!canvas.hasPointerCapture(e.pointerId) || e.pointerId !== last.pointerId) return;
+  turn((last.clientX - e.clientX) * 0.4, (e.clientY - last.clientY) * 0.3);
+  last = e;
+});
+canvas.addEventListener("keydown", (e) => {
+  const step = { ArrowLeft: [8, 0], ArrowRight: [-8, 0], ArrowUp: [0, -6], ArrowDown: [0, 6] }[e.key];
+  if (step) { e.preventDefault(); turn(...step); }
+});
+for (const id of ["open", "apart"]) $(id).addEventListener("input", picture);
+form.addEventListener("input", (e) => update(LENGTHS.includes(e.target.name)));
+form.addEventListener("change", () => update());
+form.addEventListener("submit", (e) => e.preventDefault());
+new ResizeObserver(picture).observe(canvas);
+addEventListener("hashchange", () => { readAddress(); update(); });
+readAddress();
+update();
+
+return {  };
+})();</script>
+</body>
+</html>
