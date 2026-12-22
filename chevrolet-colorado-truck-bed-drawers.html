@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chevrolet Colorado truck bed drawers: sizes and layouts that fit</title>
+<meta name="description" content="2024 Chevrolet Colorado bed sizes with the source, and the plywood drawer layouts that fit between the wheel wells.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Chevrolet Colorado truck bed drawers">
+<meta property="og:description" content="Bed sizes with the source, and the plywood drawer layouts that fit.">
+<meta property="og:url" content="https://pphill00.github.io/truck-drawer-planner/chevrolet-colorado-truck-bed-drawers.html">
+<meta property="og:image" content="https://pphill00.github.io/truck-drawer-planner/chevrolet-colorado.png">
+<meta property="og:image:alt" content="3D drawing of a plywood unit with two drawers, one open, sized for the Chevrolet Colorado 5 ft bed">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://pphill00.github.io/truck-drawer-planner/chevrolet-colorado-truck-bed-drawers.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2320282b'/%3E%3Cpath d='M4 8h24v16H4zM16 8v16' fill='none' stroke='%23f2b705' stroke-width='3'/%3E%3C/svg%3E">
+<style>:root {
+  --slate: #20282b; --ink: #1b2225; --soft: #4d595e; --page: #eceff0; --panel: #dde3e5; --line: #a9b4b8; --yellow: #f2b705; --red: #a3210f;
+  --body: Bahnschrift, "Avenir Next", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --heading: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 400 17px/1.5 var(--body); }
+h1, h2, h3 { font-family: var(--heading); font-stretch: 80%; font-weight: 700; line-height: 1.15; margin: 0; text-wrap: balance; }
+h1 { font-size: 30px; }
+h2 { font-size: 27px; }
+h3 { font-size: 21px; }
+p { margin: 0; max-width: 68ch; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
+
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; padding: 14px 28px; background: var(--slate); color: #fff; }
+header p { color: #d5dcde; }
+
+.tool { display: grid; grid-template-columns: minmax(0, 1fr) 380px; background: var(--slate); }
+.stage { display: flex; flex-direction: column; position: sticky; top: 0; align-self: start; height: max(520px, min(100vh - 64px, 900px)); padding: 0 28px 16px; color: #fff; min-width: 0; }
+#view { flex: 1; width: 100%; min-height: 0; height: 0; touch-action: pan-y; cursor: grab; }
+#view:active { cursor: grabbing; }
+.stage :focus-visible { outline-color: var(--yellow); box-shadow: none; }
+#notice { position: absolute; inset: 24px 28px auto; padding: 16px 18px; background: #fff; color: var(--ink); max-width: 520px; }
+.tapes { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.tapes label { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; }
+.turn { color: #b9c4c7; font-size: 15px; margin-top: 8px; }
+
+/* The two sliders look like a pulled-out tape measure. */
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: ew-resize; }
+input[type="range"]::-webkit-slider-runnable-track { height: 26px; border-radius: 2px;
+  background: repeating-linear-gradient(90deg, #1b2225 0 2px, transparent 2px 10%) 0 0 / 100% 14px no-repeat, repeating-linear-gradient(90deg, #1b2225 0 1px, transparent 1px 2.5%) 0 0 / 100% 7px no-repeat, var(--yellow); }
+input[type="range"]::-moz-range-track { height: 26px; border-radius: 2px;
+  background: repeating-linear-gradient(90deg, #1b2225 0 2px, transparent 2px 10%) 0 0 / 100% 14px no-repeat, repeating-linear-gradient(90deg, #1b2225 0 1px, transparent 1px 2.5%) 0 0 / 100% 7px no-repeat, var(--yellow); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 38px; margin-top: -6px; border: 2px solid var(--ink); border-radius: 2px; background: #fff; }
+input[type="range"]::-moz-range-thumb { width: 14px; height: 34px; border: 2px solid var(--ink); border-radius: 2px; background: #fff; }
+
+form { background: var(--panel); padding: 20px 24px 24px; display: grid; gap: 18px; align-content: start; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 6px; font-family: var(--heading); font-stretch: 85%; font-weight: 700; font-size: 18px; }
+.field { display: grid; grid-template-columns: 1fr 108px 30px; align-items: center; gap: 2px 8px; }
+.field + .field { margin-top: 8px; }
+.field small { grid-column: 1 / -1; font-size: 15px; line-height: 1.35; color: var(--soft); }
+.field input, .field select { height: 40px; width: 100%; padding: 0 10px; border: 1px solid #66757b; border-radius: 2px; background: #fff; color: var(--ink); font: 400 17px var(--body); }
+.field select { grid-column: 2 / -1; }
+.field:has(select) { grid-template-columns: 1fr 190px; }
+.unit { font-weight: 400; color: var(--soft); }
+[aria-invalid] { border: 2px solid var(--red) !important; }
+.error { grid-column: 1 / -1; flex: 1 0 100%; color: var(--red); font-size: 16px; line-height: 1.35; padding-top: 4px; }
+.pick { display: flex; flex-wrap: wrap; }
+.pick legend { float: left; width: 100%; }
+.pick label { flex: 1; position: relative; }
+.pick label + label { margin-left: -1px; }
+.pick input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.pick span { display: grid; place-items: center; height: 40px; border: 1px solid #66757b; background: #fff; }
+.pick input:checked + span { background: var(--slate); color: #fff; }
+.pick input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; position: relative; z-index: 1; }
+
+main > section, article { max-width: 1240px; margin: 0 auto; padding: 34px 28px 0; }
+#facts dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 0 40px; margin: 12px 0 0; }
+#facts dl div { border-top: 1px solid var(--line); padding: 10px 0 12px; }
+dt { color: var(--soft); font-size: 16px; }
+dd { margin: 0; font-size: 19px; }
+
+.button { display: inline-block; padding: 13px 22px; border: 0; border-radius: 2px; background: var(--yellow); color: var(--ink); font: 700 18px/1.2 var(--body); text-decoration: none; cursor: pointer; }
+.button:hover { background: #ffcb2e; }
+.buy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 44px; align-items: start; }
+.buy ul { margin: 14px 0 22px; padding-left: 20px; }
+.buy p { margin-top: 10px; }
+figure { margin: 0; }
+figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+figcaption { font-size: 15px; color: var(--soft); margin-top: 6px; }
+.safety { padding-bottom: 48px !important; }
+.safety ul { margin: 12px 0; padding-left: 20px; }
+.safety li { margin-bottom: 4px; max-width: 68ch; }
+
+#plan h2 { margin-top: 34px; }
+#plan .top { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; justify-content: space-between; }
+#plan .top h2 { margin: 0; }
+#plan .top + p { margin-top: 14px; }
+#plan h3 { margin: 22px 0 8px; }
+#plan p + p, #plan ul { margin-top: 8px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 700; border-bottom: 2px solid var(--ink); }
+th, td { padding: 7px 16px 7px 0; vertical-align: top; }
+td { border-bottom: 1px solid var(--line); }
+.n { text-align: right; white-space: nowrap; }
+.sheet { margin-top: 18px; }
+.sheet svg { display: block; width: 100%; height: auto; }
+.sheet p { font-size: 16px; margin-top: 6px; }
+.steps { list-style: none; margin: 0; padding: 0; }
+.steps li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.steps h3 { margin-top: 0 !important; }
+.steps canvas { width: 100%; aspect-ratio: 3 / 2; background: #fff; }
+
+@media (max-width: 900px) {
+  .tool { grid-template-columns: minmax(0, 1fr); }
+  .stage { position: relative; height: auto; }
+  #view { flex: none; height: 56vw; }
+  .buy { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
+@media (max-width: 600px) {
+  h1 { font-size: 27px; }
+  header, form { padding-left: 16px; padding-right: 16px; }
+  .stage { padding: 0 16px 14px; }
+  #view { height: 300px; width: calc(100% + 32px); margin: 0 -16px; }
+  #notice { inset: 12px 16px auto; }
+  .tapes { gap: 14px; }
+  .tapes output { flex: 1 0 100%; }
+  .sheet text { font-size: var(--big); }
+  .sheet .size { display: none; } /* too small to read here, and the line below the picture has every size */
+  main > section, article { padding: 28px 16px 0; }
+  .field input, .field select, .pick span { height: 46px; }
+  #facts dl { grid-template-columns: minmax(0, 1fr); }
+  .button { display: block; text-align: center; }
+  .steps li { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .steps canvas { order: -1; }
+  th, td { padding-right: 10px; }
+}
+
+@page { margin: 13mm; }
+@media print {
+  body { background: #fff; font-size: 10.5pt; line-height: 1.4; }
+  header, .tool, #facts, .top .button { display: none; }
+  main > section, article { max-width: none; margin: 0; padding: 0; }
+  h2 { font-size: 17pt; }
+  h3 { font-size: 12.5pt; }
+  h2, h3, thead { break-after: avoid; }
+  tr, .sheet, .steps li, .safety, figure { break-inside: avoid; }
+  td, th { padding-top: 3.5pt; padding-bottom: 3.5pt; }
+  .scroll { overflow: visible; break-inside: avoid; }
+  .layouts { break-before: page; margin-top: 0 !important; }
+  .sheet { margin-top: 12pt; }
+  .sheet h3 { margin: 0 0 5pt !important; }
+  .sheet svg { width: 90%; }
+  .sheet p { font-size: 10.5pt; margin-top: 4pt; }
+  .steps li { padding: 8pt 0; gap: 18pt; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .steps canvas { order: 0; }
+  .safety { padding: 16pt 0 0 !important; }
+}
+
+main a { color: inherit; } main > section p + p { margin-top: 10px; } .scroll { margin-top: 16px; } .scroll td:first-child { min-width: 170px; } td small { display: block; font-size: 15px; color: var(--soft); }
+.scroll + p { margin-top: 16px; }
+@media (max-width: 700px) {
+  .scroll table, .scroll tbody, .scroll tr, .scroll td { display: block; } .scroll thead { display: none; }
+  .scroll tr { padding: 12px 0; border-bottom: 1px solid var(--line); } .scroll tr:first-child { border-top: 2px solid var(--ink); }
+  .scroll td, .scroll td.n { padding: 2px 0; border: 0; text-align: left; }
+  .scroll td[data-label]::before { content: attr(data-label) ": "; color: var(--soft); }
+}
+main figure img { height: auto; } main > section > p + figure { margin-top: 20px; } figcaption + p { margin-top: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Chevrolet Colorado truck bed drawers: sizes and layouts that fit</h1>
+  <p>The 2024 Chevrolet Colorado is 45.5 in wide between the wheel wells. In the 5 ft bed, two drawers side by side are each 20 1/4 in wide and 58 3/16 in long inside.</p>
+</header>
+<main>
+  <section aria-labelledby="picture">
+    <h2 id="picture">Two drawers in the 5 ft bed</h2>
+    <figure><img src="chevrolet-colorado.png" alt="3D drawing of a plywood unit with two drawers, one open, sized for the Chevrolet Colorado 5 ft bed" width="1200" height="630"><figcaption>The planner's drawing of the unit at this size. It is not a photo.</figcaption></figure>
+  </section>
+  <section id="facts" aria-labelledby="facts-title">
+    <h2 id="facts-title">2024 Chevrolet Colorado bed sizes</h2>
+    <dl>
+      <div><dt>Length, 5 ft bed</dt><dd>61.7 in</dd></div>
+      <div><dt>Width between the wheel wells</dt><dd>45.5 in</dd></div>
+      <div><dt>Bed width at the floor</dt><dd>58.8 in</dd></div>
+    </dl>
+    <p>Published sizes are from <a href="https://www.hendrickchevybuickgmcrichmond.com/manufacturer-information/chevrolet-colorado-exterior/">Hendrick Chevrolet, a dealer</a>, for the 2024 model year. Other years can differ.</p>
+  </section>
+  <section aria-labelledby="note">
+    <h2 id="note">What to check on this truck</h2>
+    <p>These sizes come from a dealer's page, not from General Motors, so measure the bed before you use them. The floor is 13.3 in wider than the space between the wheel wells. A straight unit leaves about 6.6 in of floor on each side, in front of the wheel wells and behind them.</p>
+  </section>
+  <section aria-labelledby="layouts">
+    <h2 id="layouts">Compare the drawer layouts</h2>
+    <p>Every unit here is 12 in high, with a 3/4 in plywood case and 1/2 in plywood drawers. Follow a layout's link to see it in 3D and change any size.</p>
+    <div class="scroll" tabindex="0" role="region" aria-labelledby="layouts"><table>
+      <thead><tr><th>Layout</th><th>Inside each drawer (in, width x length x height)</th><th>Drawer opens (in)</th><th>Plywood sheets, 4 x 8 ft</th><th>Slides to buy</th></tr></thead>
+      <tbody>
+<tr><td><a href="./#width=45.5&amp;length=61.7&amp;height=12&amp;units=in&amp;drawers=2&amp;runners=strips">2 drawers, plastic strips</a><small>5 ft bed</small></td><td data-label="Inside each drawer (in)">20 1/4 x 58 3/16 x 9 3/8</td><td data-label="Drawer opens (in)">39 7/16 of 59 1/8</td><td data-label="Plywood sheets">3 of 3/4 in, 2 of 1/2 in</td><td data-label="Slides to buy">None</td></tr>
+<tr><td><a href="./#width=45.5&amp;length=61.7&amp;height=12&amp;units=in&amp;drawers=3&amp;runners=strips">3 drawers, plastic strips</a><small>5 ft bed</small></td><td data-label="Inside each drawer (in)">12 27/32 x 58 3/16 x 9 3/8</td><td data-label="Drawer opens (in)">39 7/16 of 59 1/8</td><td data-label="Plywood sheets">3 of 3/4 in, 3 of 1/2 in</td><td data-label="Slides to buy">None</td></tr>
+<tr><td><a href="./#width=45.5&amp;length=61.7&amp;height=12&amp;units=in&amp;drawers=2&amp;runners=slides">2 drawers, metal slides</a><small>5 ft bed</small></td><td data-label="Inside each drawer (in)">19 1/2 x 58 3/16 x 9 19/32</td><td data-label="Drawer opens (in)">54 of 59 1/8</td><td data-label="Plywood sheets">3 of 3/4 in, 2 of 1/2 in</td><td data-label="Slides to buy">2 pairs, 54 in</td></tr>
+<tr><td><a href="./#width=45.5&amp;length=61.7&amp;height=12&amp;units=in&amp;drawers=3&amp;runners=slides">3 drawers, metal slides</a><small>5 ft bed</small></td><td data-label="Inside each drawer (in)">12 3/32 x 58 3/16 x 9 19/32</td><td data-label="Drawer opens (in)">54 of 59 1/8</td><td data-label="Plywood sheets">3 of 3/4 in, 3 of 1/2 in</td><td data-label="Slides to buy">3 pairs, 54 in</td></tr>
+      </tbody>
+    </table></div>
+    <p>On plastic strips, a third of each drawer stays inside the unit when it is open. In the 5 ft bed, that is 19 23/32 in that you reach into from above. Metal slides cost more and take width from each drawer.</p>
+    <p>One drawer across the full width is not offered, because the planner stops at 25 in for a drawer. A wider plywood bottom sags more.</p>
+  </section>
+  <section class="buy" aria-labelledby="buy-title">
+    <div>
+      <h2 id="buy-title">Build it from the cut plan</h2>
+      <p>The free planner shows the unit and its sizes. The paid file is the same planner with the building plan added, for as many sizes as you like. It is one HTML file and it works offline.</p>
+      <ul>
+        <li>Cut list with the size of every part</li>
+        <li>Sheet layouts that show where each part is cut</li>
+        <li>Hardware list with screw sizes and counts</li>
+        <li>Building steps, each with a 3D picture at your size</li>
+      </ul>
+      <a class="button" href="https://businessworkbooks.gumroad.com/l/cargo-drawer-planner">Buy the cut plan, $19</a>
+    </div>
+    <div class="safety">
+      <h3>Before you build</h3>
+      <ul>
+        <li>Measure your own bed. A liner, a cover rail or a toolbox makes the space smaller.</li>
+        <li>Bolt the unit to the factory tie-down points. Use hardware that its maker rates for the job.</li>
+        <li>Latch every drawer before you drive.</li>
+      </ul>
+      <p>These plans are made with AI and checked by software. Nobody has built a unit from them, so there is no load rating. The unit is not crash-tested.</p>
+    </div>
+  </section>
+  <section aria-labelledby="more">
+    <h2 id="more">Your bed is a different size?</h2>
+    <p>Enter your own sizes in the <a href="./">free drawer planner</a>, or see <a href="truck-bed-sizes.html">bed sizes for other pickups</a>.</p>
+  </section>
+</main>
+</body>
+</html>
